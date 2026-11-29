@@ -42,7 +42,7 @@ cleaned as (
         ingested_at,
         row_number() over (
             partition by podcast_feed_url, lower(trim(episode_title))
-            order by ingested_at asc
+            order by ingested_at asc, episode_raw_id asc
         )                                                    as dedup_rank
     from parsed
 )

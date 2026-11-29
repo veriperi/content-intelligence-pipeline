@@ -7,7 +7,7 @@
 $ErrorActionPreference = "Continue"
 Set-Location $PSScriptRoot
 
-$pending = "SELECT COUNT(*) AS pending_episodes FROM bronze.episodes_raw e LEFT JOIN bronze.llm_enrichment_raw l ON l.episode_raw_id = e.id WHERE e.fetch_status = 'ok' AND l.id IS NULL;"
+$pending = "SELECT COUNT(*) AS pending_episodes FROM (SELECT DISTINCT ON (podcast_feed_url, lower(trim(raw_parsed_json->>'title'))) id FROM bronze.episodes_raw WHERE fetch_status='ok' AND raw_parsed_json->>'title' IS NOT NULL ORDER BY podcast_feed_url, lower(trim(raw_parsed_json->>'title')), ingested_at, id) c LEFT JOIN bronze.llm_enrichment_raw l ON l.episode_raw_id = c.id WHERE l.id IS NULL;"
 $dupes   = "SELECT episode_raw_id, COUNT(*) FROM bronze.llm_enrichment_raw GROUP BY episode_raw_id HAVING COUNT(*) > 1;"
 
 function Step($title) {

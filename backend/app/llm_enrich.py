@@ -108,12 +108,20 @@ def enrich_pending_episodes(batch_size: int = 50) -> dict:
     """
     query = sql_text(
         """
-        SELECT e.id, e.raw_parsed_json
-        FROM bronze.episodes_raw e
-        LEFT JOIN bronze.llm_enrichment_raw l ON l.episode_raw_id = e.id
-        WHERE e.fetch_status = 'ok'
-          AND l.id IS NULL
-        ORDER BY e.id DESC
+            WITH silver_candidates AS (
+            -- Same dedup rule as dbt silver_episodes: first-ingested row per feed + title
+            SELECT DISTINCT ON (podcast_feed_url, lower(trim(raw_parsed_json ->> 'title')))
+                   id, raw_parsed_json
+            FROM bronze.episodes_raw
+            WHERE fetch_status = 'ok'
+              AND raw_parsed_json ->> 'title' IS NOT NULL
+            ORDER BY podcast_feed_url, lower(trim(raw_parsed_json ->> 'title')), ingested_at ASC, id ASC
+        )
+        SELECT c.id, c.raw_parsed_json
+        FROM silver_candidates c
+        LEFT JOIN bronze.llm_enrichment_raw l ON l.episode_raw_id = c.id
+        WHERE l.id IS NULL
+        ORDER BY c.id DESC
         LIMIT :batch_size
         """
     )
