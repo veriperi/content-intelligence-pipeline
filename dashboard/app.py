@@ -115,12 +115,18 @@ publisher_df = run_query(
     "SELECT * FROM public_gold.gold_publisher_quality ORDER BY avg_quality_score DESC NULLS LAST"
 )
 
+publisher_summary_df = run_query(
+    "SELECT * FROM public_gold.gold_publisher_summary ORDER BY avg_quality_score DESC NULLS LAST"
+)
+
 fig2 = px.bar(
-    publisher_df,
+    publisher_summary_df,
     x="publisher",
     y="avg_quality_score",
     color="avg_quality_score",
     color_continuous_scale="RdYlGn",
+    range_y=[0, 100],
+    hover_data=["podcasts", "episodes_scored"],
     title="Average Content Quality Score by Publisher",
     labels={"avg_quality_score": "Avg Quality Score", "publisher": "Publisher"},
 )
