@@ -21,10 +21,17 @@ st.set_page_config(
     layout="wide",
 )
 
-DATABASE_URL = os.getenv(
-    "DATABASE_URL",
-    "postgresql+psycopg://postgres:postgres@localhost:5432/content_pipeline",
-)
+def get_database_url() -> str:
+    # 1) local .env / env var, 2) Streamlit Cloud secrets, 3) local Docker default
+    url = os.getenv("DATABASE_URL")
+    if url:
+        return url
+    try:
+        return st.secrets["DATABASE_URL"]
+    except Exception:
+        return "postgresql+psycopg://postgres:postgres@localhost:5432/content_pipeline"
+
+DATABASE_URL = get_database_url()
 
 engine = create_engine(DATABASE_URL, pool_pre_ping=True)
 
