@@ -8,3 +8,8 @@ target/
 logs/
 .DS_Store
 test_groq.pydbt/profiles.yml
+
+.env
+**/.env
+dbt/profiles.yml
+dbt/.user.yml
