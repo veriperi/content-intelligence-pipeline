@@ -221,6 +221,3 @@ issues, each fixed deliberately rather than papered over:
 - **Schema naming**: dbt's default schema behavior appends the configured
   schema to the connection's base schema (`public_silver`, `public_gold`)
   rather than replacing it — worth knowing when querying dbt output directly.
-
-
-
