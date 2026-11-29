@@ -222,19 +222,5 @@ issues, each fixed deliberately rather than papered over:
   schema to the connection's base schema (`public_silver`, `public_gold`)
   rather than replacing it — worth knowing when querying dbt output directly.
 
-## Roadmap / possible extensions
 
-- Custom dbt schema naming (drop the `public_` prefix) via a
-  `generate_schema_name` macro
-- Swap iTunes Search for the Podcast Index API for richer metadata
-- Add a vision-model step to flag low-quality/placeholder podcast artwork
-- Move from daily batch ingestion to incremental polling for new episodes
 
-## Resume line
-
-> Built an end-to-end data platform ingesting and enriching podcast/feed
-> content using FastAPI, PostgreSQL, Airflow, dbt, and an LLM API —
-> including automated content categorization, data quality scoring, and a
-> Bronze/Silver/Gold pipeline surfaced on a live analytics dashboard.
-> Uncovered and quantified a systematic mismatch between publisher-declared
-> content genres and actual content categorization.
