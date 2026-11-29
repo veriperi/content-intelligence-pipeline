@@ -1,0 +1,10 @@
+version: 2
+
+models:
+  - name: gold_publisher_summary
+    description: "One row per publisher; quality averaged over all scored episodes."
+    columns:
+      - name: publisher
+        data_tests:
+          - unique
+          - not_null
