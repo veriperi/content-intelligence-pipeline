@@ -59,12 +59,23 @@ if health_df.empty:
     st.stop()
 
 latest = health_df.iloc[0]
+scored = health_df[health_df["avg_quality_score"].notna()]
 
-col1, col2, col3, col4 = st.columns(4)
+if pd.notna(latest["avg_quality_score"]):
+    score_value, score_help = f"{latest['avg_quality_score']:.1f}", "Latest ingestion day"
+elif not scored.empty:
+    s = scored.iloc[0]
+    score_value = f"{s['avg_quality_score']:.1f}"
+    score_help = f"Latest day not enriched yet - showing {s['ingestion_date']:%Y-%m-%d}"
+else:
+    score_value, score_help = "—", "No episodes enriched yet"
+
+col1, col2, col3, col4, col5 = st.columns(5)
 col1.metric("Episodes Ingested (latest day)", int(latest["episodes_ingested"]))
-col2.metric("Avg Quality Score", f"{latest['avg_quality_score']:.1f}" if pd.notna(latest["avg_quality_score"]) else "—")
-col3.metric("Missing Descriptions", int(latest["episodes_missing_description"]))
-col4.metric("LLM Parse Failure Rate", f"{latest['llm_parse_failure_rate_pct']:.1f}%" if pd.notna(latest["llm_parse_failure_rate_pct"]) else "—")
+col2.metric("Enriched (latest day)", f"{int(latest['episodes_enriched'])} / {int(latest['episodes_ingested'])}")
+col3.metric("Avg Quality Score", score_value, help=score_help)
+col4.metric("Missing Descriptions", int(latest["episodes_missing_description"]))
+col5.metric("LLM Parse Failure Rate", f"{latest['llm_parse_failure_rate_pct']:.1f}%" if pd.notna(latest["llm_parse_failure_rate_pct"]) else "—")
 
 st.divider()
 
